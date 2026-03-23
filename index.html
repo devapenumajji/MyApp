@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>FarmFresh – Khet Se Ghar Tak 🌾</title>
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+:root{
+  --saffron:#FF6B00;--saffron2:#FF9A3C;
+  --leaf:#2E7D32;--leaf2:#43A047;--leaf3:#81C784;
+  --soil:#5D4037;--cream:#FFFBF4;--gold:#F9A825;
+  --white:#fff;--text:#1B2B1B;--muted:#7A8C7A;--red:#D32F2F;
+  --r:20px;--sh:0 8px 32px rgba(46,125,50,.13);--sh2:0 2px 12px rgba(46,125,50,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Poppins',sans-serif;background:var(--cream);color:var(--text);max-width:430px;margin:0 auto;position:relative}
+.page{display:none;flex-direction:column;height:100vh;overflow:hidden}
+.page.active{display:flex}
+
+/* SPLASH */
+#page-splash{background:linear-gradient(165deg,#071a07 0%,#1a4a1a 45%,#b34700 100%);align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.grain{position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+.splash-wrap{z-index:2;display:flex;flex-direction:column;align-items:center;padding:20px;width:100%;}
+.logo-ring{width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--saffron),var(--gold));display:flex;align-items:center;justify-content:center;margin-bottom:18px;box-shadow:0 0 0 14px rgba(255,107,0,.13),0 0 0 28px rgba(255,107,0,.06);animation:pulse 2.2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 14px rgba(255,107,0,.13),0 0 0 28px rgba(255,107,0,.06)}50%{box-shadow:0 0 0 20px rgba(255,107,0,.18),0 0 0 40px rgba(255,107,0,.04)}}
+.logo-ring img{width:72px;height:72px;border-radius:50%;object-fit:cover;}
+.splash-tag{font-family:'Yeseva One',serif;color:#fff;font-size:26px;text-align:center;line-height:1.25;animation:blink 1.5s ease-in-out infinite;margin-bottom:4px;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.splash-sub{color:rgba(255,255,255,.65);font-size:12px;font-weight:500;text-align:center;margin-bottom:24px;}
+.splash-sub b{color:var(--gold);}
+
+/* Rainbow arcs */
+.arcs{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:24px;width:100%;}
+.arc{display:flex;justify-content:center;gap:0;}
+.arc.r1{gap:12px;}
+.arc.r2{gap:10px;}
+.arc.r3{gap:8px;}
+.fc{border-radius:50%;object-fit:cover;flex-shrink:0;animation:bob var(--d,2.4s) ease-in-out var(--dl,0s) infinite;transition:transform .2s;}
+.fc:active{transform:scale(.9);}
+.fc.big{width:62px;height:62px;border:3px solid #FF6B6B;}
+.fc.med{width:52px;height:52px;border:3px solid #FFD700;}
+.fc.sm{width:42px;height:42px;border:3px solid #6BCB77;}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.splash-btn{background:linear-gradient(135deg,var(--saffron),#c94600);border:none;border-radius:50px;padding:14px 48px;color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:'Poppins',sans-serif;box-shadow:0 8px 28px rgba(255,107,0,.5);animation:btnBounce 2.5s ease-in-out 4s infinite;}
+@keyframes btnBounce{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.splash-btn:active{transform:scale(.95)!important;}
+
+/* TOASTS */
+#toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9999;width:93%;max-width:400px;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
+.toast{color:#fff;border-radius:16px;padding:11px 14px;display:flex;align-items:center;gap:10px;box-shadow:var(--sh);animation:tIn .4s cubic-bezier(.34,1.56,.64,1);pointer-events:all;font-size:13px;font-weight:600;}
+.toast.ok{background:linear-gradient(135deg,#1B5E20,#2E7D32);}
+.toast.offer{background:linear-gradient(135deg,#BF360C,#E64A19);}
+.toast.fest{background:linear-gradient(135deg,#4A148C,#6A1B9A);}
+@keyframes tIn{from{opacity:0;transform:translateY(-14px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+.ti{font-size:20px;flex-shrink:0;}.tb{flex:1;}.tt{font-weight:700;font-size:13px;}.ts{font-size:10px;opacity:.8;font-weight:400;}
+
+/* LOCATION MODAL */
+.modal-bg{display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);align-items:flex-end;justify-content:center;}
+.modal-bg.open{display:flex;}
+.mcard{background:var(--cream);border-radius:28px 28px 0 0;padding:28px 22px 44px;width:100%;max-width:430px;animation:sUp .4s cubic-bezier(.34,1.56,.64,1);text-align:center;}
+@keyframes sUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.mcard img{width:92px;height:92px;border-radius:50%;object-fit:cover;margin-bottom:14px;box-shadow:var(--sh);}
+.mcard h3{font-family:'Yeseva One',serif;font-size:20px;margin-bottom:6px;}
+.mcard p{color:var(--muted);font-size:12px;margin-bottom:22px;line-height:1.6;}
+.btn-allow{width:100%;padding:13px;border-radius:14px;background:linear-gradient(135deg,var(--leaf),var(--leaf2));color:#fff;font-size:14px;font-weight:800;border:none;cursor:pointer;margin-bottom:9px;font-family:'Poppins',sans-serif;box-shadow:0 4px 14px rgba(46,125,50,.4);}
+.btn-skip{width:100%;padding:11px;border-radius:14px;background:transparent;border:2px solid #e0e0e0;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;}
+
+/* TRACKING MODAL */
+.track-bg{display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.65);backdrop-filter:blur(5px);align-items:flex-end;justify-content:center;}
+.track-bg.open{display:flex;}
+.tcard{background:var(--cream);border-radius:28px 28px 0 0;padding:22px 18px 44px;width:100%;max-width:430px;animation:sUp .4s cubic-bezier(.34,1.56,.64,1);max-height:92vh;overflow-y:auto;}
+.tcard-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.tcard-hdr h3{font-family:'Yeseva One',serif;font-size:19px;}
+.tcard-hdr button{background:none;border:none;font-size:18px;cursor:pointer;color:var(--muted);}
+.eta-box{background:linear-gradient(135deg,var(--saffron),#c94600);border-radius:18px;padding:16px;text-align:center;margin:12px 0;}
+.eta-time{font-size:38px;font-weight:800;color:#fff;font-family:'Yeseva One',serif;line-height:1;}
+.eta-lbl{color:rgba(255,255,255,.85);font-size:11px;margin-top:3px;}
+.farmer-row{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:13px;box-shadow:var(--sh2);margin-bottom:12px;}
+.f-img{width:50px;height:50px;border-radius:50%;object-fit:cover;border:3px solid var(--leaf3);}
+.f-nm{font-weight:700;font-size:13px;}.f-from{font-size:10px;color:var(--muted);}.f-ver{font-size:10px;color:var(--leaf);font-weight:700;margin-top:2px;}
+.map-box{border-radius:16px;overflow:hidden;height:120px;margin-bottom:14px;position:relative;}
+.map-box img{width:100%;height:100%;object-fit:cover;}
+.map-pin-badge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.map-pin-badge span{background:var(--saffron);color:#fff;border-radius:50px;padding:8px 16px;font-size:13px;font-weight:700;box-shadow:0 4px 16px rgba(255,107,0,.5);animation:bob 1.4s ease-in-out infinite;}
+/* Steps */
+.steps{margin:4px 0 16px;}
+.step{display:flex;gap:12px;align-items:flex-start;}
+.step-col{display:flex;flex-direction:column;align-items:center;}
+.sdot{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:700;flex-shrink:0;}
+.sdot.done{background:var(--leaf);}
+.sdot.active{background:var(--saffron);animation:dotP 1s ease-in-out infinite;}
+.sdot.wait{background:#ddd;color:var(--muted);}
+@keyframes dotP{0%,100%{box-shadow:0 0 0 0 rgba(255,107,0,.5)}50%{box-shadow:0 0 0 7px rgba(255,107,0,0)}}
+.sline{width:2px;height:26px;margin:2px 0;background:#e0e0e0;}
+.sline.done{background:var(--leaf);}
+.step-info{padding-bottom:18px;}
+.s-title{font-size:13px;font-weight:700;}.s-sub{font-size:10px;color:var(--muted);}
+.btn-close-track{width:100%;padding:14px;border-radius:14px;background:linear-gradient(135deg,var(--leaf),var(--leaf2));color:#fff;font-size:14px;font-weight:800;border:none;cursor:pointer;font-family:'Poppins',sans-serif;box-shadow:0 4px 16px rgba(46,125,50,.4);}
+
+/* HEADER */
+.ahdr{background:linear-gradient(135deg,#061806 0%,#1B5E20 100%);padding:18px 14px 30px;position:relative;overflow:hidden;flex-shrink:0;}
+.ahdr::after{content:'';position:absolute;bottom:-32px;left:-24px;right:-24px;height:64px;background:var(--cream);border-radius:50%;}
+.htop{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;}
+.hloc{display:flex;align-items:center;gap:7px;cursor:pointer;}
+.hloc-t .l{color:rgba(255,255,255,.55);font-size:10px;}
+.hloc-t .v{color:#fff;font-size:13px;font-weight:700;max-width:165px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hicons{display:flex;gap:9px;}
+.hbtn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;position:relative;transition:background .2s;}
+.hbtn:hover{background:rgba(255,255,255,.24);}
+.badge{position:absolute;top:-3px;right:-3px;background:var(--saffron);color:#fff;border-radius:50%;width:16px;height:16px;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #1B5E20;}
+.srow{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border-radius:13px;padding:10px 13px;cursor:pointer;color:rgba(255,255,255,.65);font-size:12px;border:1.5px solid rgba(255,255,255,.18);}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border-top:1px solid rgba(0,0,0,.06);display:flex;justify-content:space-around;padding:8px 0 20px;z-index:100;}
+.nb{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;padding:4px 16px;color:var(--muted);transition:color .2s;}
+.nb.active{color:var(--saffron);}
+.nb i{font-size:20px;}
+.nb span{font-size:9px;font-weight:700;letter-spacing:.3px;}
+.nb .dot{width:4px;height:4px;border-radius:50%;background:var(--saffron);display:none;}
+.nb.active .dot{display:block;}
+
+/* HOME */
+#page-home{background:var(--cream);}
+.hbody{overflow-y:auto;flex:1;padding:18px 13px 100px;}
+.hero{border-radius:20px;overflow:hidden;height:175px;position:relative;margin-bottom:18px;cursor:pointer;}
+.hero img{width:100%;height:100%;object-fit:cover;}
+.hero-ov{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,24,6,.88) 0%,transparent 65%);}
+.hero-c{position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;justify-content:center;}
+.hero-c .htag{background:var(--saffron);color:#fff;border-radius:7px;padding:3px 10px;font-size:9px;font-weight:800;display:inline-block;margin-bottom:7px;letter-spacing:.5px;}
+.hero-c h2{font-family:'Yeseva One',serif;color:#fff;font-size:19px;line-height:1.3;margin-bottom:8px;text-shadow:0 2px 8px rgba(0,0,0,.3);}
+.hero-c button{background:var(--gold);border:none;border-radius:9px;padding:7px 16px;font-size:11px;font-weight:800;cursor:pointer;font-family:'Poppins',sans-serif;color:#1B2B1B;width:fit-content;}
+.sec{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;}
+.sec h3{font-family:'Yeseva One',serif;font-size:16px;}
+.sec a{color:var(--saffron);font-size:11px;font-weight:700;text-decoration:none;}
+/* Cats */
+.cats{display:flex;gap:9px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:none;}
+.cats::-webkit-scrollbar{display:none;}
+.cat{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0;cursor:pointer;}
+.cat-w{width:56px;height:56px;border-radius:16px;overflow:hidden;border:2.5px solid transparent;transition:all .2s;box-shadow:var(--sh2);}
+.cat.active .cat-w{border-color:var(--saffron);transform:scale(1.08);}
+.cat-w img{width:100%;height:100%;object-fit:cover;}
+.cat-l{font-size:10px;font-weight:700;color:var(--muted);}
+.cat.active .cat-l{color:var(--saffron);}
+/* Offers */
+.offers{display:flex;gap:9px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:none;}
+.offers::-webkit-scrollbar{display:none;}
+.oc{flex-shrink:0;border-radius:15px;overflow:hidden;width:175px;height:92px;position:relative;cursor:pointer;}
+.oc img{width:100%;height:100%;object-fit:cover;}
+.oc-ov{position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,.62),rgba(0,0,0,.18));padding:11px;}
+.oc-t{background:var(--saffron);color:#fff;font-size:9px;font-weight:800;border-radius:5px;padding:2px 7px;margin-bottom:4px;display:inline-block;}
+.oc-ov h4{color:#fff;font-size:12px;font-weight:800;line-height:1.3;}
+.oc-ov p{color:rgba(255,255,255,.75);font-size:10px;}
+/* Products */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:18px;}
+.pcard{background:#fff;border-radius:17px;overflow:hidden;box-shadow:var(--sh2);cursor:pointer;transition:transform .18s;border:1.5px solid rgba(0,0,0,.04);position:relative;}
+.pcard:active{transform:scale(.97);}
+.piw{height:125px;position:relative;overflow:hidden;}
+.piw img{width:100%;height:100%;object-fit:cover;transition:transform .3s;}
+.pcard:hover .piw img{transform:scale(1.06);}
+.otag{position:absolute;top:7px;left:7px;background:rgba(27,94,32,.88);color:#fff;font-size:9px;font-weight:800;border-radius:7px;padding:2px 7px;backdrop-filter:blur(3px);}
+.pb{padding:9px 9px 40px;}
+.pf{font-size:9px;color:var(--saffron);font-weight:700;margin-bottom:2px;}
+.pn{font-size:12px;font-weight:700;line-height:1.3;margin-bottom:2px;}
+.pw{font-size:10px;color:var(--muted);}
+.ppr{display:flex;align-items:center;gap:5px;margin-top:3px;}
+.pp{font-size:15px;font-weight:800;color:var(--leaf);}
+.pm{font-size:10px;color:var(--muted);text-decoration:line-through;}
+.ps{font-size:9px;color:var(--saffron);font-weight:700;background:#FFF3E0;border-radius:4px;padding:1px 5px;}
+.add-btn{position:absolute;bottom:9px;right:9px;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--saffron),#c94600);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 4px 12px rgba(255,107,0,.4);transition:transform .2s;}
+.add-btn:active{transform:scale(.82);}
+.qc{position:absolute;bottom:8px;right:7px;display:flex;align-items:center;gap:4px;}
+.qc button{width:26px;height:26px;border-radius:50%;background:var(--leaf);border:none;cursor:pointer;font-size:15px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;}
+.qc span{font-size:13px;font-weight:800;min-width:16px;text-align:center;}
+/* Farmers */
+.fstrip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:none;}
+.fstrip::-webkit-scrollbar{display:none;}
+.fcard{flex-shrink:0;width:126px;background:#fff;border-radius:15px;overflow:hidden;box-shadow:var(--sh2);cursor:pointer;transition:transform .2s;border:1.5px solid rgba(0,0,0,.04);}
+.fcard:active{transform:scale(.95);}
+.fci{height:86px;overflow:hidden;}
+.fci img{width:100%;height:100%;object-fit:cover;}
+.fcb{padding:8px 9px;}
+.fcn{font-size:12px;font-weight:700;}.fcl{font-size:9px;color:var(--muted);}.fcs{font-size:10px;color:var(--gold);font-weight:700;margin-top:1px;}
+.fctag{background:#E8F5E9;color:var(--leaf);font-size:9px;font-weight:700;border-radius:5px;padding:2px 6px;margin-top:3px;display:inline-block;}
+/* Festival */
+.festb{border-radius:18px;overflow:hidden;height:132px;position:relative;margin-bottom:18px;cursor:pointer;}
+.festb img{width:100%;height:100%;object-fit:cover;}
+.fest-ov{position:absolute;inset:0;background:linear-gradient(90deg,rgba(74,20,140,.88),rgba(74,20,140,.25));}
+.fest-c{position:absolute;inset:0;padding:16px;}
+.fest-c .ftag{background:var(--gold);color:#1B2B1B;font-size:9px;font-weight:800;border-radius:5px;padding:2px 8px;display:inline-block;margin-bottom:5px;}
+.fest-c h3{font-family:'Yeseva One',serif;color:#fff;font-size:17px;}
+.fest-c p{color:rgba(255,255,255,.78);font-size:10px;margin-top:3px;}
+
+/* LOGIN */
+#page-login{background:var(--cream);}
+.lhero{height:40vh;position:relative;overflow:hidden;flex-shrink:0;}
+.lhero img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.lhero-ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.22) 0%,rgba(6,24,6,.78) 100%);}
+.lhero-t{position:absolute;bottom:24px;left:0;right:0;text-align:center;}
+.lhero-t h1{font-family:'Yeseva One',serif;color:#fff;font-size:26px;line-height:1.25;text-shadow:0 2px 10px rgba(0,0,0,.5);}
+.lhero-t p{color:rgba(255,255,255,.75);font-size:12px;margin-top:3px;}
+.lbody{padding:20px 18px 32px;overflow-y:auto;flex:1;}
+.lbody h3{font-family:'Yeseva One',serif;font-size:19px;margin-bottom:3px;}
+.lbody .sub{color:var(--muted);font-size:12px;margin-bottom:18px;}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid #e0e0e0;background:#fff;border-radius:13px;padding:12px;width:100%;font-size:13px;font-weight:700;cursor:pointer;color:var(--text);font-family:'Poppins',sans-serif;transition:all .2s;box-shadow:var(--sh2);}
+.gbtn:hover{border-color:var(--leaf2);}
+.div{display:flex;align-items:center;gap:10px;margin:14px 0;}
+.div span{flex:1;height:1px;background:#e0e0e0;}
+.div p{font-size:11px;color:var(--muted);font-weight:600;}
+.iw{position:relative;margin-bottom:11px;}
+.iw i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;}
+.iw input{width:100%;padding:12px 14px 12px 38px;border:2px solid #e8e8e8;border-radius:13px;font-size:13px;font-family:'Poppins',sans-serif;background:#fff;color:var(--text);outline:none;transition:border-color .2s;}
+.iw input:focus{border-color:var(--leaf2);}
+.cap{border:2px solid #e8e8e8;border-radius:13px;padding:12px 14px;display:flex;align-items:center;gap:11px;margin-bottom:13px;cursor:pointer;transition:all .2s;background:#fff;}
+.cap.ok{border-color:var(--leaf2);background:#F1F8E9;}
+.chk{width:21px;height:21px;border:2px solid #ccc;border-radius:5px;display:flex;align-items:center;justify-content:center;transition:all .3s;flex-shrink:0;color:#fff;font-size:12px;}
+.cap.ok .chk{background:var(--leaf2);border-color:var(--leaf2);}
+.cap span{font-size:12px;font-weight:600;flex:1;}
+.cap .rc{font-size:9px;color:var(--muted);text-align:right;}
+.btn-p{width:100%;padding:14px;border-radius:15px;background:linear-gradient(135deg,var(--saffron),#c94600);color:#fff;font-size:14px;font-weight:800;border:none;cursor:pointer;font-family:'Poppins',sans-serif;box-shadow:0 6px 22px rgba(255,107,0,.4);transition:transform .2s;}
+.btn-p:active{transform:scale(.97);}
+
+/* SEARCH */
+#page-search{background:var(--cream);}
+.shdr{padding:14px 13px 10px;flex-shrink:0;}
+.shdr-row{display:flex;align-items:center;gap:9px;margin-bottom:12px;}
+.shdr-row h2{font-family:'Yeseva One',serif;font-size:18px;}
+.back-b{background:none;border:none;font-size:19px;cursor:pointer;color:var(--text);width:34px;height:34px;display:flex;align-items:center;justify-content:center;}
+.si{display:flex;align-items:center;gap:9px;background:#fff;border-radius:13px;padding:11px 13px;border:2px solid #e8e8e8;box-shadow:var(--sh2);transition:border-color .2s;}
+.si:focus-within{border-color:var(--leaf2);}
+.si i{color:var(--muted);font-size:13px;}
+.si input{flex:1;border:none;background:transparent;font-size:13px;font-family:'Poppins',sans-serif;outline:none;color:var(--text);}
+.sbody{overflow-y:auto;flex:1;padding:0 13px 100px;}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px;}
+.chip{background:#fff;border:1.5px solid #e8e8e8;border-radius:20px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;color:var(--text);transition:all .2s;}
+.chip:hover{border-color:var(--saffron);color:var(--saffron);}
+
+/* CART */
+#page-cart{background:var(--cream);}
+.chdr{background:linear-gradient(135deg,#061806,#1B5E20);padding:22px 14px 18px;flex-shrink:0;}
+.chdr-row{display:flex;align-items:center;gap:11px;}
+.chdr-row button{background:rgba(255,255,255,.18);border:none;width:35px;height:35px;border-radius:50%;cursor:pointer;color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;}
+.chdr h2{font-family:'Yeseva One',serif;color:#fff;font-size:19px;}
+.chdr p{color:rgba(255,255,255,.65);font-size:10px;margin-top:1px;}
+.cbody{overflow-y:auto;flex:1;padding:13px 13px 220px;}
+.ci{display:flex;align-items:center;gap:11px;background:#fff;border-radius:15px;padding:11px;box-shadow:var(--sh2);margin-bottom:9px;border:1.5px solid rgba(0,0,0,.04);animation:siIn .3s ease;}
+@keyframes siIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.ci-img2{width:60px;height:60px;border-radius:11px;object-fit:cover;flex-shrink:0;}
+.ci-inf{flex:1;}
+.ci-nm{font-size:12px;font-weight:700;}.ci-fr{font-size:9px;color:var(--saffron);font-weight:600;}.ci-pr{font-size:12px;font-weight:800;color:var(--leaf);margin-top:2px;}
+.ci-r{display:flex;flex-direction:column;align-items:center;gap:7px;}
+.ci-q{display:flex;align-items:center;gap:5px;}
+.ci-q button{width:25px;height:25px;border-radius:50%;background:#F1F8E9;border:none;cursor:pointer;font-size:14px;font-weight:800;color:var(--leaf);display:flex;align-items:center;justify-content:center;}
+.ci-q span{font-size:13px;font-weight:800;}
+.ci-rm{background:none;border:none;cursor:pointer;color:var(--red);opacity:.7;font-size:16px;}
+.csum{position:fixed;bottom:68px;left:50%;transform:translateX(-50%);width:calc(100% - 26px);max-width:404px;background:#fff;border-radius:18px;box-shadow:0 -4px 36px rgba(0,0,0,.1);padding:13px 16px;border:1.5px solid rgba(0,0,0,.06);}
+.sr{display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;}
+.sr .l{color:var(--muted);}.sr .v{font-weight:700;}
+.sr.tot .l{font-size:14px;font-weight:800;color:var(--text);}.sr.tot .v{font-size:16px;font-weight:800;color:var(--leaf);}
+.hdiv{height:1px;background:#f0f0f0;margin:7px 0;}
+.btn-co{width:100%;padding:13px;border-radius:13px;background:linear-gradient(135deg,var(--saffron),#c94600);color:#fff;font-size:13px;font-weight:800;border:none;cursor:pointer;font-family:'Poppins',sans-serif;margin-top:9px;box-shadow:0 4px 18px rgba(255,107,0,.4);display:flex;align-items:center;justify-content:center;gap:7px;transition:transform .2s;}
+.btn-co:active{transform:scale(.97);}
+.ecart{text-align:center;padding:50px 18px;}
+.ecart img{width:110px;height:110px;border-radius:50%;object-fit:cover;margin-bottom:14px;box-shadow:var(--sh);}
+.ecart h3{font-family:'Yeseva One',serif;font-size:19px;margin-bottom:7px;}
+.ecart p{color:var(--muted);font-size:12px;margin-bottom:18px;}
+
+/* PROFILE */
+#page-profile{background:var(--cream);}
+.phdr{position:relative;height:190px;overflow:hidden;flex-shrink:0;}
+.phdr img.bg{width:100%;height:100%;object-fit:cover;}
+.phdr-ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,24,6,.35) 0%,rgba(6,24,6,.82) 100%);}
+.phdr::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:26px;background:var(--cream);border-radius:26px 26px 0 0;z-index:2;}
+.phdr-c{position:absolute;bottom:30px;left:0;right:0;text-align:center;z-index:3;}
+.pavatar{width:68px;height:68px;border-radius:50%;border:4px solid rgba(255,255,255,.35);object-fit:cover;margin-bottom:7px;}
+.phdr-c h3{color:#fff;font-family:'Yeseva One',serif;font-size:17px;}
+.phdr-c p{color:rgba(255,255,255,.65);font-size:10px;}
+.pbody{overflow-y:auto;flex:1;padding:8px 13px 100px;}
+.psec{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin:14px 0 7px;}
+.pitem{display:flex;align-items:center;gap:11px;background:#fff;border-radius:13px;padding:12px 13px;box-shadow:var(--sh2);margin-bottom:7px;cursor:pointer;transition:transform .18s;border:1.5px solid rgba(0,0,0,.04);}
+.pitem:active{transform:scale(.98);}
+.pico{width:36px;height:36px;border-radius:10px;background:#E8F5E9;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--leaf);font-size:15px;}
+.pico.or{background:#FFF3E0;color:var(--saffron);}.pico.rd{background:#FFEBEE;color:var(--red);}
+.pinf{flex:1;}
+.plbl{font-size:13px;font-weight:700;}.psub{font-size:10px;color:var(--muted);}
+.parr{color:var(--muted);font-size:13px;}
+</style>
+</head>
+<body>
+
+<div id="toasts"></div>
+
+<!-- LOCATION MODAL -->
+<div class="modal-bg" id="loc-modal">
+  <div class="mcard">
+    <img src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=300&q=80" alt="farm">
+    <h3>Find Farms Near You 📍</h3>
+    <p>We'll find the freshest organic produce from farmers closest to your doorstep — saving you money!</p>
+    <button class="btn-allow" onclick="allowLoc()"><i class="fa-solid fa-location-dot"></i>&nbsp; Allow Location Access</button>
+    <button class="btn-skip" onclick="closeLoc()">Skip for now</button>
+  </div>
+</div>
+
+<!-- ORDER TRACKING MODAL -->
+<div class="track-bg" id="track-modal">
+  <div class="tcard">
+    <div class="tcard-hdr">
+      <h3>Live Order Tracking 🚜</h3>
+      <button onclick="closeTrack()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <p style="font-size:11px;color:var(--muted)">Order #FF2024 · Placed just now</p>
+    <div class="eta-box">
+      <div class="eta-time" id="countdown">28:00</div>
+      <div class="eta-lbl">⚡ Express Farm Delivery — Arriving in</div>
+    </div>
+    <div class="farmer-row">
+      <img class="f-img" src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=200&q=80" alt="farmer">
+      <div>
+        <div class="f-nm">Ramesh Patil 👨‍🌾</div>
+        <div class="f-from">📍 Nashik, Maharashtra · ⭐ 4.9 Rated</div>
+        <div class="f-ver"><i class="fa-solid fa-circle-check"></i> Verified Organic Farmer</div>
+      </div>
+    </div>
+    <div class="map-box">
+      <img src="https://images.unsplash.com/photo-1519074069444-1ba4fff66d16?w=600&q=80" alt="village road">
+      <div class="map-pin-badge"><span><i class="fa-solid fa-truck-fast"></i> On the way!</span></div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-col"><div class="sdot done"><i class="fa-solid fa-check" style="font-size:8px"></i></div><div class="sline done"></div></div>
+        <div class="step-info"><div class="s-title">Order Confirmed ✅</div><div class="s-sub">Farmer received & accepted your order</div></div>
+      </div>
+      <div class="step">
+        <div class="step-col"><div class="sdot active"><i class="fa-solid fa-seedling" style="font-size:8px"></i></div><div class="sline"></div></div>
+        <div class="step-info"><div class="s-title">Being Freshly Harvested 🌿</div><div class="s-sub">Farmer is picking & packing right now</div></div>
+      </div>
+      <div class="step">
+        <div class="step-col"><div class="sdot wait"><i class="fa-solid fa-truck" style="font-size:8px"></i></div><div class="sline"></div></div>
+        <div class="step-info"><div class="s-title">Out for Delivery</div><div class="s-sub">Picked up, heading to your location</div></div>
+      </div>
+      <div class="step">
+        <div class="step-col"><div class="sdot wait"><i class="fa-solid fa-house" style="font-size:8px"></i></div></div>
+        <div class="step-info"><div class="s-title">Delivered to You 🏡</div><div class="s-sub">Fresh organic produce at your doorstep</div></div>
+      </div>
+    </div>
+    <button class="btn-close-track" onclick="closeTrack()"><i class="fa-solid fa-arrow-left"></i>&nbsp; Back to Home</button>
+  </div>
+</div>
+
+<!-- ════════ SPLASH ════════ -->
+<div class="page active" id="page-splash">
+  <div class="grain"></div>
+  <div class="splash-wrap">
+    <div class="logo-ring">
+      <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=200&q=80" alt="organic food">
+    </div>
+    <div class="splash-tag">🌾 Khet Se Ghar Tak</div>
+    <div class="splash-sub">India's Most Affordable <b>Organic</b> Farm App</div>
+
+    <div class="arcs">
+      <!-- Row 1: 3 big -->
+      <div class="arc r1">
+        <img class="fc big" style="--d:2.2s;--dl:0s"   src="https://images.unsplash.com/photo-1620706857370-e1b9770e8bb1?w=150&q=80" alt="">
+        <img class="fc big" style="--d:2.6s;--dl:.35s" src="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=150&q=80" alt="">
+        <img class="fc big" style="--d:2.4s;--dl:.65s" src="https://images.unsplash.com/photo-1601004890684-d8cbf643f5f2?w=150&q=80" alt="">
+      </div>
+      <!-- Row 2: 4 medium -->
+      <div class="arc r2">
+        <img class="fc med" style="--d:2.8s;--dl:.2s"  src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=120&q=80" alt="">
+        <img class="fc med" style="--d:2.3s;--dl:.5s"  src="https://images.unsplash.com/photo-1595273670150-bd0c3c392e46?w=120&q=80" alt="">
+        <img class="fc med" style="--d:2.7s;--dl:.1s"  src="https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=120&q=80" alt="">
+        <img class="fc med" style="--d:2.5s;--dl:.45s" src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=120&q=80" alt="">
+      </div>
+      <!-- Row 3: 5 small -->
+      <div class="arc r3">
+        <img class="fc sm" style="--d:3s;--dl:.3s"    src="https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=100&q=80" alt="">
+        <img class="fc sm" style="--d:2.4s;--dl:0s"   src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=100&q=80" alt="">
+        <img class="fc sm" style="--d:2.9s;--dl:.6s"  src="https://images.unsplash.com/photo-1508747703725-719777637510?w=100&q=80" alt="">
+        <img class="fc sm" style="--d:2.2s;--dl:.4s"  src="https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=100&q=80" alt="">
+        <img class="fc sm" style="--d:2.6s;--dl:.2s"  src="https://images.unsplash.com/photo-1553279768-865429fa0078?w=100&q=80" alt="">
+      </div>
+    </div>
+
+    <button class="splash-btn" onclick="goLogin()">
+      <i class="fa-solid fa-seedling"></i>&nbsp; Start Fresh Journey
+    </button>
+  </div>
+</div>
+
+<!-- ════════ LOGIN ════════ -->
+<div class="page" id="page-login">
+  <div class="lhero">
+    <img src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=800&q=80" alt="farm">
+    <div class="lhero-ov"></div>
+    <div class="lhero-t">
+      <h1>Farm Fresh,<br>Priced for India 🇮🇳</h1>
+      <p>100% Organic · Zero Middlemen · Direct from 500+ Farmers</p>
+    </div>
+  </div>
+  <div class="lbody">
+    <h3>Welcome! Let's get started 🌱</h3>
+    <p class="sub">Sign in to access affordable organic produce</p>
+    <button class="gbtn" onclick="googleLogin()">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.36-8.16 2.36-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      Continue with Google
+    </button>
+    <div class="div"><span></span><p>OR</p><span></span></div>
+    <div class="iw"><i class="fa-solid fa-mobile-screen"></i><input type="tel" id="ph" placeholder="Mobile Number" maxlength="10"></div>
+    <div class="iw"><i class="fa-solid fa-key"></i><input type="password" id="otp" placeholder="OTP / Password"></div>
+    <div class="cap" id="cap" onclick="toggleCap()">
+      <div class="chk" id="chk"></div>
+      <span>I'm not a robot</span>
+      <div class="rc"><i class="fa-solid fa-shield-halved"></i><br>reCAPTCHA</div>
+    </div>
+    <button class="btn-p" onclick="doLogin()"><i class="fa-solid fa-wheat-awn"></i>&nbsp; Get Fresh Organic Produce</button>
+  </div>
+</div>
+
+<!-- ════════ HOME ════════ -->
+<div class="page" id="page-home">
+  <div class="ahdr">
+    <div class="htop">
+      <div class="hloc" onclick="openLoc()">
+        <i class="fa-solid fa-location-dot" style="color:var(--saffron2);font-size:17px;"></i>
+        <div class="hloc-t"><div class="l">Delivering to</div><div class="v" id="loc-v">Detecting...</div></div>
+        <i class="fa-solid fa-chevron-down" style="color:rgba(255,255,255,.4);font-size:10px;margin-left:3px;"></i>
+      </div>
+      <div class="hicons">
+        <button class="hbtn" onclick="toast('ok','🔔','Daily Alert!','25% off on Leafy Greens today only!')"><i class="fa-solid fa-bell"></i></button>
+        <button class="hbtn" onclick="go('cart')"><i class="fa-solid fa-basket-shopping"></i><span class="badge" id="cb">0</span></button>
+      </div>
+    </div>
+    <div class="srow" onclick="go('search')"><i class="fa-solid fa-magnifying-glass"></i>&nbsp;Search organic veggies, fruits, grains...</div>
+  </div>
+  <div class="hbody">
+    <!-- Hero -->
+    <div class="hero">
+      <img src="https://images.unsplash.com/photo-1506484381205-f7945653044d?w=800&q=80" alt="farm field">
+      <div class="hero-ov"></div>
+      <div class="hero-c">
+        <span class="htag"><i class="fa-solid fa-leaf"></i> 100% ORGANIC</span>
+        <h2>Farm to Your<br>Doorstep — Today</h2>
+        <button onclick="go('search')">Shop Fresh Produce →</button>
+      </div>
+    </div>
+    <!-- Festival -->
+    <div class="festb" onclick="toast('fest','🎊','Festival Offer!','Use FEST30 for 30% off on all organic hampers!')">
+      <img id="fest-img" src="https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?w=800&q=80" alt="festival">
+      <div class="fest-ov"></div>
+      <div class="fest-c">
+        <span class="ftag">FESTIVAL OFFER</span>
+        <h3 id="fest-ttl">Ugadi Organic Hamper 🌺</h3>
+        <p id="fest-dsc">Special organic baskets — flat 35% off this week</p>
+      </div>
+    </div>
+    <!-- Categories -->
+    <div class="sec"><h3>Shop by Category</h3><a href="#">See all</a></div>
+    <div class="cats">
+      <div class="cat active" onclick="fcat(this,'all')"><div class="cat-w"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=120&q=80" alt="all"></div><div class="cat-l">All</div></div>
+      <div class="cat" onclick="fcat(this,'veg')"><div class="cat-w"><img src="https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=120&q=80" alt="veg"></div><div class="cat-l">Veggies</div></div>
+      <div class="cat" onclick="fcat(this,'fruits')"><div class="cat-w"><img src="https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=120&q=80" alt="fruits"></div><div class="cat-l">Fruits</div></div>
+      <div class="cat" onclick="fcat(this,'grains')"><div class="cat-w"><img src="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=120&q=80" alt="grains"></div><div class="cat-l">Grains</div></div>
+      <div class="cat" onclick="fcat(this,'dairy')"><div class="cat-w"><img src="https://images.unsplash.com/photo-1550583724-b2692b85b150?w=120&q=80" alt="dairy"></div><div class="cat-l">Dairy</div></div>
+      <div class="cat" onclick="fcat(this,'spices')"><div class="cat-w"><img src="https://images.unsplash.com/photo-1509358271058-acd22cc93898?w=120&q=80" alt="spices"></div><div class="cat-l">Spices</div></div>
+    </div>
+    <!-- Offers -->
+    <div class="sec"><h3>Today's Deals 🔥</h3><a href="#">More</a></div>
+    <div class="offers">
+      <div class="oc" onclick="toast('offer','🎉','First Order','Use FRESH50 – Get ₹50 off now!')"><img src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400&q=80" alt=""><div class="oc-ov"><div class="oc-t">FIRST ORDER</div><h4>Flat ₹50 OFF</h4><p>Code: FRESH50</p></div></div>
+      <div class="oc" onclick="toast('ok','🚜','Free Delivery','Free delivery on orders above ₹199!')"><img src="https://images.unsplash.com/photo-1444858291040-58f756a3bdd6?w=400&q=80" alt=""><div class="oc-ov"><div class="oc-t">FREE DELIVERY</div><h4>Orders ₹199+</h4><p>From local farms</p></div></div>
+      <div class="oc" onclick="toast('offer','📦','Weekly Box','Family veggie box at just ₹299!')"><img src="https://images.unsplash.com/photo-1458014854819-1a40aa70211c?w=400&q=80" alt=""><div class="oc-ov"><div class="oc-t">WEEKLY PACK</div><h4>Family Box ₹299</h4><p>7 days of fresh greens</p></div></div>
+    </div>
+    <!-- Products -->
+    <div class="sec"><h3>Fresh Picks 🌿</h3><a href="#">See all</a></div>
+    <div class="pgrid" id="pgrid"></div>
+    <!-- Farmers -->
+    <div class="sec"><h3>Our Farmers 👨‍🌾</h3><a href="#">Meet all</a></div>
+    <div class="fstrip">
+      <div class="fcard"><div class="fci"><img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=300&q=80" alt="farmer"></div><div class="fcb"><div class="fcn">Ramesh Patil</div><div class="fcl"><i class="fa-solid fa-location-dot" style="color:var(--saffron);font-size:8px"></i> Nashik, MH</div><div class="fcs">⭐ 4.9</div><div class="fctag"><i class="fa-solid fa-leaf"></i> Organic 2015</div></div></div>
+      <div class="fcard"><div class="fci"><img src="https://images.unsplash.com/photo-1595273670150-bd0c3c392e46?w=300&q=80" alt="farmer"></div><div class="fcb"><div class="fcn">Savitri Devi</div><div class="fcl"><i class="fa-solid fa-location-dot" style="color:var(--saffron);font-size:8px"></i> Karnal, HR</div><div class="fcs">⭐ 4.8</div><div class="fctag"><i class="fa-solid fa-leaf"></i> No Pesticides</div></div></div>
+      <div class="fcard"><div class="fci"><img src="https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=300&q=80" alt="farmer"></div><div class="fcb"><div class="fcn">Venkat Rao</div><div class="fcl"><i class="fa-solid fa-location-dot" style="color:var(--saffron);font-size:8px"></i> Guntur, AP</div><div class="fcs">⭐ 4.7</div><div class="fctag"><i class="fa-solid fa-leaf"></i> Chilli Expert</div></div></div>
+      <div class="fcard"><div class="fci"><img src="https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=300&q=80" alt="farmer"></div><div class="fcb"><div class="fcn">Meena Ji</div><div class="fcl"><i class="fa-solid fa-location-dot" style="color:var(--saffron);font-size:8px"></i> Jaipur, RJ</div><div class="fcs">⭐ 4.6</div><div class="fctag"><i class="fa-solid fa-leaf"></i> Heritage Seeds</div></div></div>
+    </div>
+  </div>
+  <nav class="bnav">
+    <button class="nb active" onclick="go('home')"><i class="fa-solid fa-house-chimney"></i><span>Home</span><div class="dot"></div></button>
+    <button class="nb" onclick="go('search')"><i class="fa-solid fa-magnifying-glass-location"></i><span>Explore</span><div class="dot"></div></button>
+    <button class="nb" onclick="go('cart')"><i class="fa-solid fa-basket-shopping"></i><span>Cart</span><div class="dot"></div></button>
+    <button class="nb" onclick="go('profile')"><i class="fa-solid fa-circle-user"></i><span>Profile</span><div class="dot"></div></button>
+  </nav>
+</div>
+
+<!-- ════════ SEARCH ════════ -->
+<div class="page" id="page-search">
+  <div class="shdr">
+    <div class="shdr-row"><button class="back-b" onclick="go('home')"><i class="fa-solid fa-arrow-left"></i></button><h2>Find Organic Produce</h2></div>
+    <div class="si"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="sinp" placeholder="Tomatoes, mangoes, basmati rice..." oninput="dsearch(this.value)"></div>
+  </div>
+  <div class="sbody">
+    <div class="sec" style="margin-top:12px;"><h3>Quick Search</h3></div>
+    <div class="chips">
+      <span class="chip" onclick="qs('Tomato')">🍅 Tomato</span>
+      <span class="chip" onclick="qs('Spinach')">🥬 Spinach</span>
+      <span class="chip" onclick="qs('Mango')">🥭 Mango</span>
+      <span class="chip" onclick="qs('Potato')">🥔 Potato</span>
+      <span class="chip" onclick="qs('Onion')">🧅 Onion</span>
+      <span class="chip" onclick="qs('Milk')">🥛 Milk</span>
+      <span class="chip" onclick="qs('Banana')">🍌 Banana</span>
+      <span class="chip" onclick="qs('Carrot')">🥕 Carrot</span>
+    </div>
+    <div class="sec"><h3>All Products</h3></div>
+    <div class="pgrid" id="sgrid"></div>
+  </div>
+  <nav class="bnav">
+    <button class="nb" onclick="go('home')"><i class="fa-solid fa-house-chimney"></i><span>Home</span><div class="dot"></div></button>
+    <button class="nb active" onclick="go('search')"><i class="fa-solid fa-magnifying-glass-location"></i><span>Explore</span><div class="dot"></div></button>
+    <button class="nb" onclick="go('cart')"><i class="fa-solid fa-basket-shopping"></i><span>Cart</span><div class="dot"></div></button>
+    <button class="nb" onclick="go('profile')"><i class="fa-solid fa-circle-user"></i><span>Profile</span><div class="dot"></div></button>
+  </nav>
+</div>
+
+<!-- ════════ CART ════════ -->
+<div class="page" id="page-cart">
+  <div class="chdr">
+    <div class="chdr-row">
+      <button onclick="go('home')"><i class="fa-solid fa-arrow-left"></i></button>
+      <div><h2>My Cart 🛒</h2><p id="ccount">0 items from 0 farmers</p></div>
+    </div>
+  </div>
+  <div class="cbody" id="cbody"></div>
+  <div class="csum" id="csum" style="display:none">
+    <div class="sr"><span class="l">Subtotal</span><span class="v" id="csub">₹0</span></div>
+    <div class="sr"><span class="l">Delivery</span><span class="v" style="color:var(--leaf)" id="cdel">Free 🎉</span></div>
+    <div class="sr"><span class="l">You Save (vs Market)</span><span class="v" style="color:var(--red)" id="csave">-₹0</span></div>
+    <div class="hdiv"></div>
+    <div class="sr tot"><span class="l">Total</span><span class="v" id="ctot">₹0</span></div>
+    <button class="btn-co" onclick="placeOrder()"><i class="fa-solid fa-truck-fast"></i>&nbsp; Place Order · Pay on Delivery</button>
+  </div>
+  <nav class="bnav">
+    <button class="nb" onclick="go('home')"><i class="fa-solid fa-house-chimney"></i><span>Home</span><div class="dot"></div></button>
+    <button class="nb" onclick="go('search')"><i class="fa-solid fa-magnifying-glass-location"></i><span>Explore</span><div class="dot"></div></button>
+    <button class="nb active" onclick="go('cart')"><i class="fa-solid fa-basket-shopping"></i><span>Cart</span><div class="dot"></div></button>
+    <button class="nb" onclick="go('profile')"><i class="fa-solid fa-circle-user"></i><span>Profile</span><div class="dot"></div></button>
+  </nav>
+</div>
+
+<!-- ════════ PROFILE ════════ -->
+<div class="page" id="page-profile">
+  <div class="phdr">
+    <img class="bg" src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=600&q=80" alt="farm">
+    <div class="phdr-ov"></div>
+    <div class="phdr-c">
+      <img class="pavatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&q=80" alt="user" id="pavatar">
+      <h3 id="pname">Guest User</h3>
+      <p id="ploc"><i class="fa-solid fa-location-dot"></i> Location not set</p>
+    </div>
+  </div>
+  <div class="pbody">
+    <div class="psec">My Account</div>
+    <div class="pitem" onclick="go('cart')"><div class="pico or"><i class="fa-solid fa-box-open"></i></div><div class="pinf"><div class="plbl">My Orders</div><div class="psub">Track & reorder</div></div><i class="fa-solid fa-chevron-right parr"></i></div>
+    <div class="pitem" onclick="openLoc()"><div class="pico"><i class="fa-solid fa-location-dot"></i></div><div class="pinf"><div class="plbl">Saved Addresses</div><div class="psub">Home, Office, Farm...</div></div><i class="fa-solid fa-chevron-right parr"></i></div>
+    <div class="pitem"><div class="pico or"><i class="fa-solid fa-wallet"></i></div><div class="pinf"><div class="plbl">Payments</div><div class="psub">UPI, Cash, Cards</div></div><i class="fa-solid fa-chevron-right parr"></i></div>
+    <div class="psec">Offers & Rewards</div>
+    <div class="pitem" onclick="toast('offer','🪙','FarmCoins','You have 240 coins! Redeem on next order.')"><div class="pico" style="background:#FFF8E1;color:var(--gold)"><i class="fa-solid fa-coins"></i></div><div class="pinf"><div class="plbl">FarmCoins</div><div class="psub">240 coins earned</div></div><i class="fa-solid fa-chevron-right parr"></i></div>
+    <div class="pitem" onclick="toast('ok','🎁','Refer & Earn','Share with friends – both get ₹75 off!')"><div class="pico or"><i class="fa-solid fa-gift"></i></div><div class="pinf"><div class="plbl">Refer & Earn</div><div class="psub">₹75 per referral</div></div><i class="fa-solid fa-chevron-right parr"></i></div>
+    <div class="psec">Support</div>
+    <div class="pitem"><div class="pico"><i class="fa-solid fa-headset"></i></div><div class="pinf"><div class="plbl">Help & Support</div><div class="psub">Chat, call, FAQ</div></div><i class="fa-solid fa-chevron-right parr"></i></div>
+    <div class="pitem"><div class="pico or"><i class="fa-solid fa-star"></i></div><div class="pinf"><div class="plbl">Rate FarmFresh</div><div class="psub">Tell us how we're doing!</div></div><i class="fa-solid fa-chevron-right parr"></i></div>
+    <div class="pitem" onclick="logout()"><div class="pico rd"><i class="fa-solid fa-right-from-bracket"></i></div><div class="pinf"><div class="plbl" style="color:var(--red)">Logout</div></div><i class="fa-solid fa-chevron-right parr"></i></div>
+  </div>
+  <nav class="bnav">
+    <button class="nb" onclick="go('home')"><i class="fa-solid fa-house-chimney"></i><span>Home</span><div class="dot"></div></button>
+    <button class="nb" onclick="go('search')"><i class="fa-solid fa-magnifying-glass-location"></i><span>Explore</span><div class="dot"></div></button>
+    <button class="nb" onclick="go('cart')"><i class="fa-solid fa-basket-shopping"></i><span>Cart</span><div class="dot"></div></button>
+    <button class="nb active" onclick="go('profile')"><i class="fa-solid fa-circle-user"></i><span>Profile</span><div class="dot"></div></button>
+  </nav>
+</div>
+
+<script>
+const PRODS=[
+  {id:1,name:'Organic Tomatoes',img:'https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=400&q=80',farmer:'Ramesh, Nashik',price:49,mrp:80,weight:'500g',cat:'veg'},
+  {id:2,name:'Fresh Spinach',img:'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=400&q=80',farmer:'Savitri, Karnal',price:29,mrp:45,weight:'250g',cat:'veg'},
+  {id:3,name:'Alphonso Mango',img:'https://images.unsplash.com/photo-1553279768-865429fa0078?w=400&q=80',farmer:'Venkat, Ratnagiri',price:129,mrp:200,weight:'4 pcs',cat:'fruits'},
+  {id:4,name:'Organic Carrots',img:'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=400&q=80',farmer:'Jagdish, Jaipur',price:35,mrp:55,weight:'500g',cat:'veg'},
+  {id:5,name:'Desi Potatoes',img:'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400&q=80',farmer:'Ramesh, Nashik',price:25,mrp:40,weight:'1 kg',cat:'veg'},
+  {id:6,name:'Red Onions',img:'https://images.unsplash.com/photo-1508747703725-719777637510?w=400&q=80',farmer:'Savitri, Karnal',price:30,mrp:50,weight:'500g',cat:'veg'},
+  {id:7,name:'Elaichi Banana',img:'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=400&q=80',farmer:'Venkat, AP',price:39,mrp:60,weight:'6 pcs',cat:'fruits'},
+  {id:8,name:'A2 Desi Cow Milk',img:'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=400&q=80',farmer:'Jagdish, Jaipur',price:65,mrp:90,weight:'500ml',cat:'dairy'},
+  {id:9,name:'Organic Basmati',img:'https://images.unsplash.com/photo-1536304993881-ff86e0c9b1ba?w=400&q=80',farmer:'Savitri, Karnal',price:89,mrp:130,weight:'1 kg',cat:'grains'},
+  {id:10,name:'Guntur Red Chilli',img:'https://images.unsplash.com/photo-1509358271058-acd22cc93898?w=400&q=80',farmer:'Venkat, Guntur',price:45,mrp:70,weight:'100g',cat:'spices'},
+  {id:11,name:'Fresh Broccoli',img:'https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?w=400&q=80',farmer:'Ramesh, Nashik',price:59,mrp:90,weight:'400g',cat:'veg'},
+  {id:12,name:'Pomegranate',img:'https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=400&q=80',farmer:'Jagdish, RJ',price:79,mrp:120,weight:'2 pcs',cat:'fruits'},
+];
+let cart={},capOk=false,userName='',tmr=null;
+
+function goLogin(){ go('login'); }
+
+function go(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('#page-'+p+' .nb').forEach((b,i)=>{
+    b.classList.remove('active');
+    const m={home:0,search:1,cart:2,profile:3};
+    if(i===m[p]) b.classList.add('active');
+  });
+  if(p==='cart') renderCart();
+  if(p==='search') renderGrid(PRODS,'sgrid');
+}
+
+function toast(type,icon,title,sub){
+  const c=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className='toast '+type;
+  t.innerHTML=`<span class="ti">${icon}</span><div class="tb"><div class="tt">${title}</div><div class="ts">${sub}</div></div><span onclick="this.parentElement.remove()" style="cursor:pointer;opacity:.6;margin-left:4px;"><i class="fa-solid fa-xmark"></i></span>`;
+  c.appendChild(t);
+  setTimeout(()=>{ t.style.transition='.3s'; t.style.opacity='0'; setTimeout(()=>t.remove(),300); },4500);
+}
+[
+  [3000,'ok','🌅','Rise & Farm!','Fresh veggies just harvested this morning in Nashik'],
+  [9000,'offer','🎉','Flash Sale!','All organic fruits 30% OFF — next 2 hours only!'],
+  [20000,'ok','🚜','Delivery Update','A customer got fresh veggies in 22 minutes today!'],
+  [35000,'fest','🪔','Festival Offer!','Ugadi organic hamper 35% off — limited stock!'],
+  [55000,'offer','📦','Weekly Deal','Family veggie box ₹299 — 14 items, 4 farmers'],
+].forEach(([d,t,i,ti,s])=>setTimeout(()=>toast(t,i,ti,s),d));
+
+(()=>{
+  const m=new Date().getMonth()+1;
+  const fs=[
+    {m:3,ttl:'Ugadi Organic Hamper 🌺',dsc:'Traditional baskets — flat 35% off',img:'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?w=800&q=80'},
+    {m:4,ttl:'Ram Navami Special 🙏',dsc:'Pure organic fruit baskets for the occasion',img:'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=800&q=80'},
+    {m:8,ttl:'Onam Sadya Kit 🌿',dsc:'Full organic Sadya from Kerala farms',img:'https://images.unsplash.com/photo-1444858291040-58f756a3bdd6?w=800&q=80'},
+    {m:10,ttl:'Diwali Organic Box 🪔',dsc:'Pure & natural festive gift hampers',img:'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=800&q=80'},
+  ];
+  const f=fs.find(x=>x.m===m)||fs[0];
+  document.getElementById('fest-ttl').textContent=f.ttl;
+  document.getElementById('fest-dsc').textContent=f.dsc;
+  document.getElementById('fest-img').src=f.img;
+})();
+
+function openLoc(){ document.getElementById('loc-modal').classList.add('open'); }
+function closeLoc(){ document.getElementById('loc-modal').classList.remove('open'); }
+function allowLoc(){
+  closeLoc();
+  if(!navigator.geolocation){ setLoc('Andhra Pradesh'); return; }
+  navigator.geolocation.getCurrentPosition(pos=>{
+    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&format=json`)
+      .then(r=>r.json()).then(d=>{
+        const city=d.address.city||d.address.town||d.address.village||'Your Area';
+        setLoc(city); toast('ok','📍','Location Found!',`Organic farms near ${city} are ready!`);
+      }).catch(()=>setLoc('Your Area'));
+  },()=>setLoc('Andhra Pradesh'));
+}
+function setLoc(l){
+  document.getElementById('loc-v').textContent=l;
+  document.getElementById('ploc').innerHTML=`<i class="fa-solid fa-location-dot"></i> ${l}`;
+}
+setTimeout(()=>{
+  if(navigator.geolocation) navigator.geolocation.getCurrentPosition(p=>{
+    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${p.coords.latitude}&lon=${p.coords.longitude}&format=json`)
+      .then(r=>r.json()).then(d=>setLoc(d.address.city||d.address.town||d.address.village||'Your Area')).catch(()=>setLoc('Andhra Pradesh'));
+  },()=>setLoc('Andhra Pradesh'));
+},600);
+
+function toggleCap(){
+  capOk=!capOk;
+  document.getElementById('cap').classList.toggle('ok',capOk);
+  document.getElementById('chk').innerHTML=capOk?'<i class="fa-solid fa-check"></i>':'';
+}
+function googleLogin(){ userName='Google User'; document.getElementById('pname').textContent=userName; loginDone(); }
+function doLogin(){
+  if(!capOk){ toast('offer','⚠️','Verify Captcha','Please check the reCAPTCHA box first'); return; }
+  if(document.getElementById('ph').value.length<10){ toast('offer','⚠️','Invalid Number','Enter a valid 10-digit mobile number'); return; }
+  userName='FarmFresh User'; document.getElementById('pname').textContent=userName; loginDone();
+}
+function loginDone(){
+  go('home');
+  setTimeout(()=>openLoc(),1200);
+  setTimeout(()=>toast('ok','🌱','Welcome to FarmFresh!','Organic produce from 500+ verified Indian farmers'),2600);
+  setTimeout(()=>toast('offer','🎁','New User Offer!','Use FRESH50 – get ₹50 off your first order!'),5800);
+}
+function logout(){ go('login'); cart={}; updateBadge(); }
+
+function pCard(p){
+  const q=cart[p.id]?cart[p.id].qty:0;
+  const sv=Math.round(((p.mrp-p.price)/p.mrp)*100);
+  return `<div class="pcard" id="pc-${p.id}">
+    <div class="piw"><img src="${p.img}" alt="${p.name}" loading="lazy"><div class="otag"><i class="fa-solid fa-leaf"></i> ORGANIC</div></div>
+    <div class="pb">
+      <div class="pf"><i class="fa-solid fa-person-digging"></i> ${p.farmer}</div>
+      <div class="pn">${p.name}</div>
+      <div class="pw">${p.weight}</div>
+      <div class="ppr"><span class="pp">₹${p.price}</span><span class="pm">₹${p.mrp}</span><span class="ps">${sv}% off</span></div>
+    </div>
+    ${q===0?`<button class="add-btn" onclick="addC(${p.id})"><i class="fa-solid fa-plus"></i></button>`:`<div class="qc"><button onclick="chQ(${p.id},-1)">−</button><span>${q}</span><button onclick="chQ(${p.id},1)">+</button></div>`}
+  </div>`;
+}
+function renderGrid(prods,id){ document.getElementById(id).innerHTML=prods.map(pCard).join(''); }
+renderGrid(PRODS,'pgrid'); renderGrid(PRODS,'sgrid');
+
+function addC(id){
+  const p=PRODS.find(x=>x.id===id); cart[id]={...p,qty:1};
+  refresh(id); updateBadge(); toast('ok','✅',p.name,`Added · ${p.weight} @ ₹${p.price}`);
+}
+function chQ(id,d){ if(cart[id]){cart[id].qty+=d; if(cart[id].qty<=0)delete cart[id];} refresh(id); updateBadge(); }
+function refresh(id){
+  const p=PRODS.find(x=>x.id===id);
+  ['pgrid','sgrid'].forEach(g=>{ const el=document.querySelector(`#${g} #pc-${id}`); if(el) el.outerHTML=pCard(p); });
+}
+function updateBadge(){ document.getElementById('cb').textContent=Object.values(cart).reduce((s,i)=>s+i.qty,0); }
+
+function renderCart(){
+  const items=Object.values(cart);
+  document.getElementById('ccount').textContent=`${items.length} item${items.length===1?'':'s'} from ${new Set(items.map(i=>i.farmer)).size} farmers`;
+  const sum=document.getElementById('csum'), body=document.getElementById('cbody');
+  if(!items.length){
+    body.innerHTML=`<div class="ecart"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&q=80" alt="empty"><h3>Cart is Empty</h3><p>Pick fresh organic produce from our verified farmers</p><button class="btn-p" onclick="go('home')"><i class="fa-solid fa-seedling"></i> Start Shopping</button></div>`;
+    sum.style.display='none'; return;
+  }
+  sum.style.display='block';
+  body.innerHTML=items.map(it=>`<div class="ci"><img class="ci-img2" src="${it.img}" alt="${it.name}"><div class="ci-inf"><div class="ci-nm">${it.name}</div><div class="ci-fr"><i class="fa-solid fa-person-digging"></i> ${it.farmer}</div><div class="ci-pr">₹${it.price} × ${it.qty} = ₹${it.price*it.qty}</div></div><div class="ci-r"><div class="ci-q"><button onclick="ccQ(${it.id},-1)">−</button><span>${it.qty}</span><button onclick="ccQ(${it.id},1)">+</button></div><button class="ci-rm" onclick="rmC(${it.id})"><i class="fa-solid fa-trash"></i></button></div></div>`).join('');
+  const sub=items.reduce((s,i)=>s+i.price*i.qty,0);
+  const save=items.reduce((s,i)=>s+(i.mrp-i.price)*i.qty,0);
+  const del=sub>199?0:30;
+  document.getElementById('csub').textContent='₹'+sub;
+  document.getElementById('cdel').textContent=del===0?'Free 🎉':'₹'+del;
+  document.getElementById('csave').textContent='-₹'+save;
+  document.getElementById('ctot').textContent='₹'+(sub+del);
+}
+function ccQ(id,d){ if(cart[id]){cart[id].qty+=d;if(cart[id].qty<=0)delete cart[id];} updateBadge(); renderCart(); }
+function rmC(id){ delete cart[id]; updateBadge(); renderCart(); }
+
+function placeOrder(){
+  cart={}; updateBadge();
+  document.getElementById('track-modal').classList.add('open');
+  startTimer(28*60);
+}
+function startTimer(sec){
+  if(tmr) clearInterval(tmr);
+  tmr=setInterval(()=>{
+    sec--;
+    if(sec<0){ clearInterval(tmr); document.getElementById('countdown').textContent='🎉 Arrived!'; return; }
+    document.getElementById('countdown').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+  },1000);
+}
+function closeTrack(){
+  document.getElementById('track-modal').classList.remove('open');
+  if(tmr) clearInterval(tmr);
+  go('home');
+  setTimeout(()=>toast('ok','🚜','Order Confirmed!','Your farmer is harvesting your order right now!'),400);
+}
+
+function dsearch(q){ renderGrid(q.length<1?PRODS:PRODS.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())||p.cat.includes(q.toLowerCase())||p.farmer.toLowerCase().includes(q.toLowerCase())),'sgrid'); }
+function qs(q){ document.getElementById('sinp').value=q; dsearch(q); }
+function fcat(el,cat){
+  document.querySelectorAll('.cat').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderGrid(cat==='all'?PRODS:PRODS.filter(p=>p.cat===cat),'pgrid');
+}
+</script>
+</body>
+</html>
